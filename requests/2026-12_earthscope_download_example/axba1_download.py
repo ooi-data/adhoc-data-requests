@@ -7,7 +7,10 @@ OO.AXBA1 is RCA Axial Base, sampled at 200 Hz:
 - hydrophone   RS03AXBS-MJ03A-05-HYDLFA301, HDH, corrected 2-80 Hz. The EarthScope metadata
                treats the hydrophone response as flat, so pressures read low at 2-5 Hz
 
+    uv run python axba1_download.py
 """
+from pathlib import Path
+
 import xarray as xr
 from obspy import UTCDateTime
 from obspy.clients.fdsn import Client
@@ -16,6 +19,7 @@ NET, STA = "OO", "AXBA1"
 T1 = UTCDateTime("2026-05-20T06:00:00")
 T2 = UTCDateTime("2026-05-20T10:00:00")
 PAD = 900  # extra seconds fetched on each side, trimmed off at the end
+OUT = Path(__file__).parent / "output"
 
 # Settings for each sensor.
 # output: "VEL" = velocity; "DEF" = the sensor's own input units (Pa for the hydrophone)
@@ -30,6 +34,7 @@ SENSORS = [
 ]
 
 client = Client(base_url="EARTHSCOPE")
+OUT.mkdir(exist_ok=True)
 
 for sensor in SENSORS:
     # Fetch raw counts and the instrument response
@@ -58,7 +63,7 @@ for sensor in SENSORS:
     for v in ds:
         ds[v].attrs["units"] = sensor["units"]
         ds[v].attrs["band_hz"] = f"{sensor['pre_filt'][1]}-{sensor['pre_filt'][2]}"
-        
-    ds.to_netcdf(path=f"{NET}.{STA}_{sensor['name']}_{T1.strftime('%Y%m%dT%H%M%S')}.nc")
+
+    ds.to_netcdf(OUT / f"{NET}.{STA}_{sensor['name']}_{T1.strftime('%Y%m%dT%H%M%S')}.nc")
     print(sensor["name"], "std:", {v: float(ds[v].std()) for v in ds},
           "NaN fraction:", {v: float(ds[v].isnull().mean()) for v in ds})

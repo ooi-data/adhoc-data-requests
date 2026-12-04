@@ -1,6 +1,7 @@
 # adhoc-data-requests
 
-One-off RCA data pulls from the `ooi-data` S3 zarr bucket.
+One-off RCA data pulls, mostly from the `ooi-data` S3 zarr bucket, plus
+EarthScope (FDSN, via ObsPy) for seismic and hydrophone data.
 
 ```
 common/            shared helpers (open/subset streams)
